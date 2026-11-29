@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Dinosaur AR Camera</title>
+
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: #101b18;
+        }
+
+        /* Live camera */
+        #camera {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* 3D Dinosaur */
+        #threeCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Heading */
+        .heading {
+            position: fixed;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            z-index: 5;
+            text-shadow: 1px 1px 4px black;
+        }
+
+        .heading h2 {
+            margin: 5px;
+        }
+
+        /* Dropdown */
+        .controls {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 300px;
+            text-align: center;
+            z-index: 5;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        #status {
+            color: white;
+            font-size: 14px;
+            text-shadow: 1px 1px 4px black;
+        }
+
+        /* Back button */
+        .back-button {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            background: #32894d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 24px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Camera -->
+    <video id="camera" autoplay playsinline muted></video>
+
+    <!-- Three.js canvas -->
+    <canvas id="threeCanvas"></canvas>
+
+    <!-- Heading -->
+    <div class="heading">
+
+        <h2>AR Dinosaur Learning World</h2>
+
+        <p id="dinosaurName">Loading Dinosaur...</p>
+
+    </div>
+
+    <!-- Dinosaur Selection -->
+    <div class="controls">
+
+        <select id="dinosaurSelect">
+
+            <option value="trex">T-Rex</option>
+
+            <option value="triceratops">Triceratops</option>
+
+            <option value="stegosaurus">Stegosaurus</option>
+
+            <option value="parasaurolophus">Parasaurolophus</option>
+
+            <option value="velociraptor">Velociraptor</option>
+
+            <option value="ankylosaurus">Ankylosaurus</option>
+
+        </select>
+
+        <p id="status">Starting camera...</p>
+
+    </div>
+
+    <button class="back-button"
+        onclick="window.location.href='index.html'">
+
+        Back to Dinosaur Selection
+
+    </button>
+
+
+    <!-- Three.js JavaScript -->
+    <script type="module">
+
+        import * as THREE from "three";
+
+        import { GLTFLoader } from
+            "three/addons/loaders/GLTFLoader.js";
+
+
+        // HTML elements
+        const video = document.getElementById("camera");
+
+        const canvas = document.getElementById("threeCanvas");
+
+        const select = document.getElementById("dinosaurSelect");
+
+        const status = document.getElementById("status");
+
+        const dinosaurName = document.getElementById("dinosaurName");
+
+
+        // Dinosaur model filenames
+        const dinosaurModels = {
+
+            trex: "trex.glb",
+
+            triceratops: "triceratops.glb",
+
+            stegosaurus: "stegosaurus.glb",
+
+            parasaurolophus: "parasaurolophus.glb",
+
+            velociraptor: "velociraptor.glb",
+
+            ankylosaurus: "ankylosaurus.glb"
+
+        };
+
+
+        // Dinosaur display names
+        const dinosaurNames = {
+
+            trex: "T-Rex",
+
+            triceratops: "Triceratops",
+
+            stegosaurus: "Stegosaurus",
+
+            parasaurolophus: "Parasaurolophus",
+
+            velociraptor: "Velociraptor",
+
+            ankylosaurus: "Ankylosaurus"
+
+        };
+
+
+        // Read selected dinosaur from main website
+        const savedDinosaur =
+            localStorage.getItem("selectedDinosaur");
+
+        if (savedDinosaur &&
+            dinosaurModels[savedDinosaur]) {
+
+            select.value = savedDinosaur;
+
+        }
+
+
+        // Create Three.js scene
+        const scene = new THREE.Scene();
+
+
+        // Create 3D camera
+        const camera = new THREE.PerspectiveCamera(
+
+            45,
+
+            window.innerWidth / window.innerHeight,
+
+            0.1,
+
+            1000
+
+        );
+
+        camera.position.set(0, 0, 7);
+
+        camera.lookAt(0, 0, 0);
+
+
+        // Create renderer
+        const renderer = new THREE.WebGLRenderer({
+
+            canvas: canvas,
+
+            alpha: true,
+
+            antialias: true
+
+        });
+
+        renderer.setSize(
+
+            window.innerWidth,
+
+            window.innerHeight
+
+        );
+
+        renderer.setPixelRatio(
+
+            Math.min(window.devicePixelRatio, 2)
+
+        );
+
+        renderer.setClearColor(0x000000, 0);
+
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(
+
+            0xffffff,
+
+            2
+
+        );
+
+        scene.add(ambientLight);
+
+
+        const directionalLight = new THREE.DirectionalLight(
+
+            0xffffff,
+
+            2
+
+        );
+
+        directionalLight.position.set(5, 10, 7);
+
+        scene.add(directionalLight);
+
+
+        // GLB loader
+        const loader = new GLTFLoader();
+
+        let currentModel = null;
+
+        let loadNumber = 0;
+
+
+        // Load selected dinosaur
+        function loadDinosaur() {
+
+            const selectedId = select.value;
+
+            const fileName = dinosaurModels[selectedId];
+
+            if (!fileName) {
+
+                status.textContent = "Dinosaur not found!";
+
+                return;
+
+            }
+
+            const selectedName = dinosaurNames[selectedId];
+
+            const modelPath = "./assets/models/" + fileName;
+
+            const thisLoad = ++loadNumber;
+
+            dinosaurName.textContent = selectedName;
+
+            status.textContent =
+                "Loading " + selectedName + "...";
+
+
+            // Remove previous dinosaur
+            if (currentModel !== null) {
+
+                scene.remove(currentModel);
+
+                currentModel = null;
+
+            }
+
+
+            // Save current selection
+            localStorage.setItem(
+                "selectedDinosaur",
+                selectedId
+            );
+
+
+            // Load GLB file
+            loader.load(
+
+                modelPath,
+
+                function(gltf) {
+
+                    if (thisLoad !== loadNumber) {
+
+                        return;
+
+                    }
+
+                    const model = gltf.scene;
+
+
+                    // Calculate dimensions
+                    const box = new THREE.Box3().setFromObject(model);
+
+                    const size = box.getSize(
+                        new THREE.Vector3()
+                    );
+
+                    const center = box.getCenter(
+                        new THREE.Vector3()
+                    );
+
+
+                    const maxDimension = Math.max(
+
+                        size.x,
+
+                        size.y,
+
+                        size.z
+
+                    );
+
+
+                    if (!Number.isFinite(maxDimension) ||
+                        maxDimension <= 0) {
+
+                        status.textContent =
+                            "Invalid dinosaur model.";
+
+                        return;
+
+                    }
+
+
+                    // Scale dinosaur
+                    const scale = 3 / maxDimension;
+
+                    model.scale.setScalar(scale);
+
+
+                    // Centre dinosaur
+                    model.position.set(
+
+                        -center.x * scale,
+
+                        -center.y * scale,
+
+                        -center.z * scale
+
+                    );
+
+
+                    // Add dinosaur
+                    currentModel = model;
+
+                    scene.add(currentModel);
+
+
+                    status.textContent =
+                        selectedName + " loaded successfully!";
+
+                    console.log("Loaded:", modelPath);
+
+                },
+
+
+                function(progress) {
+
+                    if (thisLoad === loadNumber &&
+                        progress.total > 0) {
+
+                        const percent = Math.round(
+
+                            progress.loaded / progress.total * 100
+
+                        );
+
+                        status.textContent =
+                            "Loading: " + percent + "%";
+
+                    }
+
+                },
+
+
+                function(error) {
+
+                    if (thisLoad !== loadNumber) {
+
+                        return;
+
+                    }
+
+                    console.error("GLB Error:", error);
+
+                    status.textContent =
+                        "Model failed to load. Check file path.";
+
+                }
+
+            );
+
+        }
+
+
+        // Change dinosaur
+        select.addEventListener("change", function() {
+
+            loadDinosaur();
+
+        });
+
+
+        // Start laptop camera
+        async function startCamera() {
+
+            try {
+
+                if (!navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia) {
+
+                    throw new Error(
+                        "Camera unavailable. Open this page using Live Server."
+                    );
+
+                }
+
+                status.textContent =
+                    "Requesting camera permission...";
+
+
+                const stream =
+                    await navigator.mediaDevices.getUserMedia({
+
+                        video: true,
+
+                        audio: false
+
+                    });
+
+
+                video.srcObject = stream;
+
+                await video.play();
+
+
+                status.textContent =
+                    "Camera started. Loading dinosaur...";
+
+
+            }
+
+            catch(error) {
+
+                console.error("Camera error:", error);
+
+                status.textContent =
+                    "Camera error: " + error.message;
+
+            }
+
+        }
+
+
+        // Animation
+        function animate() {
+
+            requestAnimationFrame(animate);
+
+            if (currentModel) {
+
+                currentModel.rotation.y += 0.005;
+
+            }
+
+            renderer.render(scene, camera);
+
+        }
+
+        animate();
+
+
+        // Resize
+        window.addEventListener("resize", function() {
+
+            camera.aspect =
+                window.innerWidth / window.innerHeight;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+
+                window.innerWidth,
+
+                window.innerHeight
+
+            );
+
+        });
+
+
+        // Start camera and load selected dinosaur
+        startCamera();
+
+        loadDinosaur();
+
+    </script>
+
+</body>
+</html>

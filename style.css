@@ -1,0 +1,186 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101b18;
+    color: #ffffff;
+    line-height: 1.6;
+}
+
+.main-header {
+    text-align: center;
+    padding: 35px 15px;
+    background: linear-gradient(135deg, #123b2c, #245c3b);
+}
+
+.main-header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.main-header p {
+    color: #d5e8da;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.welcome-section {
+    text-align: center;
+    padding: 25px;
+    margin-bottom: 35px;
+    background: #1b2c25;
+    border-radius: 14px;
+}
+
+.welcome-section h2 {
+    color: #9de5a9;
+    margin-bottom: 10px;
+}
+
+.dinosaur-section h2 {
+    text-align: center;
+    color: #9de5a9;
+    margin-bottom: 25px;
+}
+
+.dinosaur-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 22px;
+}
+
+.dinosaur-card {
+    background: #1b2c25;
+    border: 1px solid #385d48;
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 15px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.dinosaur-card:hover {
+    transform: translateY(-6px);
+    border-color: #9de5a9;
+}
+
+.dinosaur-card h3 {
+    color: #a9edb3;
+    margin: 10px 0;
+}
+
+.dinosaur-card p {
+    color: #d2ddd5;
+    margin-bottom: 12px;
+}
+
+.card-model {
+    width: 100%;
+    height: 190px;
+    background: #263b30;
+    border-radius: 10px;
+}
+
+button {
+    background: #3b9d59;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #2e7d46;
+}
+
+.details-section {
+    margin-top: 40px;
+    padding: 25px;
+    background: #1b2c25;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.details-section h2 {
+    color: #a9edb3;
+    margin-bottom: 10px;
+}
+
+.viewer-instruction {
+    color: #d2ddd5;
+    margin-bottom: 12px;
+}
+
+#dinosaurViewer {
+    width: 100%;
+    height: 420px;
+    background: #263b30;
+    border-radius: 12px;
+}
+
+.dinosaur-information {
+    margin: 25px auto;
+    padding: 20px;
+    max-width: 700px;
+    background: #263b30;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.dinosaur-information h3 {
+    color: #a9edb3;
+    margin-bottom: 12px;
+}
+
+.dinosaur-information p {
+    margin: 8px 0;
+}
+
+.action-buttons {
+    margin-top: 15px;
+}
+
+.secondary-button {
+    background: #52645a;
+}
+
+.secondary-button:hover {
+    background: #3c4d43;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    background: #0b1410;
+    color: #c8d6cc;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .main-header h1 {
+        font-size: 24px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    #dinosaurViewer {
+        height: 300px;
+    }
+}

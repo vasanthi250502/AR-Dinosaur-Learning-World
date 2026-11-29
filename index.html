@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AR Dinosaur Learning World</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- 3D Model Viewer -->
+    <script type="module"
+        src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+    </script>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <h1>AR Dinosaur Learning World</h1>
+        <p>Explore Prehistoric Dinosaurs in 3D and Augmented Reality</p>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome-section">
+            <h2>Welcome to the Dinosaur World</h2>
+
+            <p>
+                Discover six prehistoric dinosaurs.
+                Select a dinosaur, rotate its realistic 3D model,
+                zoom in and learn interesting facts.
+            </p>
+        </section>
+
+        <section class="dinosaur-section">
+
+            <h2>Explore the Dinosaurs</h2>
+
+            <div class="dinosaur-grid" id="dinosaurGrid"></div>
+
+        </section>
+
+        <!-- Dinosaur Details -->
+        <section class="details-section"
+            id="detailsSection" hidden>
+
+            <h2 id="dinosaurName"></h2>
+
+            <p class="viewer-instruction">
+                Drag to rotate. Use your mouse wheel to zoom.
+            </p>
+
+            <model-viewer
+                id="dinosaurViewer"
+                src=""
+                alt="Realistic dinosaur 3D model"
+                camera-controls
+                auto-rotate
+                auto-rotate-delay="1000"
+                rotation-per-second="20deg"
+                shadow-intensity="1"
+                exposure="1"
+                environment-image="neutral">
+            </model-viewer>
+
+            <div class="dinosaur-information">
+
+                <h3>Dinosaur Information</h3>
+
+                <p><strong>Food:</strong>
+                    <span id="food"></span>
+                </p>
+
+                <p><strong>Habitat:</strong>
+                    <span id="habitat"></span>
+                </p>
+
+                <p><strong>Period:</strong>
+                    <span id="period"></span>
+                </p>
+
+                <p><strong>Approximate Length:</strong>
+                    <span id="length"></span>
+                </p>
+
+                <p><strong>Special Feature:</strong>
+                    <span id="feature"></span>
+                </p>
+
+            </div>
+
+            <div class="action-buttons">
+
+                <button id="viewARButton">
+                    View in AR Camera
+                </button>
+
+                <button id="backButton"
+                    class="secondary-button">
+                    Back to Dinosaurs
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AR Dinosaur Learning World | Educational Project</p>
+    </footer>
+
+
+    <!-- Main Website JavaScript -->
+    <script>
+
+        const dinosaurs = [
+
+            {
+                id: "trex",
+                name: "Tyrannosaurus Rex",
+                model: "assets/models/trex.glb",
+                food: "Carnivore - Meat",
+                habitat: "Forests and floodplains",
+                period: "Late Cretaceous",
+                length: "Approximately 12 metres",
+                feature: "Large skull, powerful jaws and sharp teeth"
+            },
+
+            {
+                id: "triceratops",
+                name: "Triceratops",
+                model: "assets/models/triceratops.glb",
+                food: "Herbivore - Plants",
+                habitat: "Woodlands and open areas",
+                period: "Late Cretaceous",
+                length: "Approximately 9 metres",
+                feature: "Three facial horns and a large neck frill"
+            },
+
+            {
+                id: "stegosaurus",
+                name: "Stegosaurus",
+                model: "assets/models/stegosaurus.glb",
+                food: "Herbivore - Plants",
+                habitat: "Forests and open woodlands",
+                period: "Late Jurassic",
+                length: "Approximately 9 metres",
+                feature: "Large plates along its back and a spiked tail"
+            },
+
+            {
+                id: "parasaurolophus",
+                name: "Parasaurolophus",
+                model: "assets/models/parasaurolophus.glb",
+                food: "Herbivore - Plants",
+                habitat: "Woodlands and floodplains",
+                period: "Late Cretaceous",
+                length: "Approximately 10 metres",
+                feature: "Long curved crest on its head"
+            },
+
+            {
+                id: "velociraptor",
+                name: "Velociraptor",
+                model: "assets/models/velociraptor.glb",
+                food: "Carnivore - Meat",
+                habitat: "Dry and semi-arid environments",
+                period: "Late Cretaceous",
+                length: "Approximately 2 metres",
+                feature: "Sharp curved claw on each hind foot"
+            },
+
+            {
+                id: "ankylosaurus",
+                name: "Ankylosaurus",
+                model: "assets/models/ankylosaurus.glb",
+                food: "Herbivore - Plants",
+                habitat: "Forests and floodplains",
+                period: "Late Cretaceous",
+                length: "Approximately 6 to 8 metres",
+                feature: "Armoured body and a heavy tail club"
+            }
+
+        ];
+
+        const grid = document.getElementById("dinosaurGrid");
+
+        // Create dinosaur cards
+        function createDinosaurCards() {
+
+            dinosaurs.forEach(function(dinosaur) {
+
+                const card = document.createElement("article");
+
+                card.className = "dinosaur-card";
+
+                const heading = document.createElement("h3");
+
+                heading.textContent = dinosaur.name;
+
+                const viewer = document.createElement("model-viewer");
+
+                viewer.className = "card-model";
+
+                viewer.src = dinosaur.model;
+
+                viewer.alt = dinosaur.name;
+
+                viewer.setAttribute("camera-controls", "");
+
+                viewer.setAttribute("auto-rotate", "");
+
+                viewer.setAttribute("shadow-intensity", "1");
+
+                const food = document.createElement("p");
+
+                food.textContent = dinosaur.food;
+
+                const button = document.createElement("button");
+
+                button.textContent = "Explore Dinosaur";
+
+                button.addEventListener("click", function() {
+
+                    showDinosaurDetails(dinosaur);
+
+                });
+
+                card.appendChild(heading);
+                card.appendChild(viewer);
+                card.appendChild(food);
+                card.appendChild(button);
+
+                grid.appendChild(card);
+
+            });
+
+        }
+
+        // Show selected dinosaur information
+        function showDinosaurDetails(dinosaur) {
+
+            document.getElementById("dinosaurName").textContent =
+                dinosaur.name;
+
+            document.getElementById("food").textContent =
+                dinosaur.food;
+
+            document.getElementById("habitat").textContent =
+                dinosaur.habitat;
+
+            document.getElementById("period").textContent =
+                dinosaur.period;
+
+            document.getElementById("length").textContent =
+                dinosaur.length;
+
+            document.getElementById("feature").textContent =
+                dinosaur.feature;
+
+            document.getElementById("dinosaurViewer").src =
+                dinosaur.model;
+
+            // Save selected dinosaur
+            localStorage.setItem(
+                "selectedDinosaur",
+                dinosaur.id
+            );
+
+            document.getElementById("detailsSection").hidden = false;
+
+            document.getElementById("detailsSection").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+        // View AR button
+        document.getElementById("viewARButton")
+            .addEventListener("click", function() {
+
+                const selectedId =
+                    localStorage.getItem("selectedDinosaur");
+
+                if (!selectedId) {
+
+                    alert("Please select a dinosaur first!");
+
+                    return;
+
+                }
+
+                window.location.href = "ar.html";
+
+            });
+
+        // Back button
+        document.getElementById("backButton")
+            .addEventListener("click", function() {
+
+                document.getElementById("detailsSection").hidden = true;
+
+                document.getElementById("dinosaurGrid").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            });
+
+        // Start website
+        createDinosaurCards();
+
+    </script>
+
+</body>
+</html>
